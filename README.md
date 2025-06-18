@@ -18,3 +18,18 @@ Welcome to the PerceptionHash Framework repository. This framework allows you to
 - **PerceptionHash.py**: The main framework file where you can define which images to compare to what databases, which hashing methods to use, and which results you want to produce.
 - **Settings.json**: Defines the settings for input folders and other configurations. **Ensure you check this file to verify its correctness**.
 - **Utilities.py**: Contains utility functions that are regularly used across different scripts and modules.
+
+### 🔬 Related Research
+
+Learn more about perceptual hashing that aligns with human vision in this IDLab—Ghent University study:  
+**[Exploring Human Perception‑Aligned Perceptual Hashing](https://media.idlab.ugent.be/human-perceptual-hashing)** (IEEE Consumer Electronics Magazine, Mar 19 2025).
+
+Highlights:
+
+- Introduces **ViTHash**, leveraging pretrained Vision Transformers (CLIP ViT‑L/14).
+- Outperforms traditional hashes (pHash, dHash, PDQHash) in handling spatial edits like rotation and flips.
+- Better recognizes semantically similar images across different sources.
+- Slightly more sensitive to blur and compression compared to DCT-based methods.
+- Source code available on GitHub.
+
+This work builds on earlier research first presented at **IEEE GEM 2024**, which already showed the promise of ViT-based perceptual hashing.

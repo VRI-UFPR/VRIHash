@@ -1,8 +1,13 @@
-"""Run database -> cache -> experiment for several DINOv3 checkpoints.
+"""Run the full database -> cache -> experiment pipeline for several DINOv3 checkpoints.
 
-Each checkpoint gets its own dynamically created HashMethod subclass so that its
-database folder (databases/<input>/<label>/0.pt), cache files
-(cache/<input>/<distortion>/<label>.pt) and result entries never collide.
+Each checkpoint is registered as its own HashMethod subclass so that its derived
+artifacts stay isolated:
+- databases/<input>/<label>/0.pt
+- cache/<input>/<distortion>/<label>.pt
+- results/<timestamp>/... entries tied to that exact model
+
+This allows comparing multiple DinoV3 checkpoints without collisions in the shared
+project folders.
 """
 
 import argparse
@@ -24,6 +29,9 @@ from Utilities import rename_images_in_input_folder
 from run_experiment import DISTORTION_METHODS, distortion_folders
 
 # label -> Hugging Face checkpoint. Labels become the on-disk artifact names.
+# Built-in checkpoints used by the sweep. Labels are the names that will be
+# persisted in the project folders, while the values are the Hugging Face model
+# identifiers loaded by the DinoV3 implementation.
 DEFAULT_MODELS = {
     "DinoV3_vits16": "facebook/dinov3-vits16-pretrain-lvd1689m",
     "DinoV3_vits16plus": "facebook/dinov3-vits16plus-pretrain-lvd1689m",
@@ -35,7 +43,12 @@ STAGES = ["database", "cache", "experiment"]
 
 
 def register_variant(label, model_name):
-    """Create + register a DinoV3 subclass pinned to one checkpoint."""
+    """Create and register a DinoV3 subclass pinned to one checkpoint.
+
+    The generated class uses a unique name (for example "DinoV3_vits16") and a
+    checkpoint-specific default model. This allows multiple variants to coexist in
+    the global registry while sharing the same underlying implementation.
+    """
     variant = type(label, (DinoV3,), {"DEFAULT_MODEL_NAME": model_name})
 
     key = label.lower()
@@ -49,6 +62,7 @@ def register_variant(label, model_name):
 
 
 def free_model(hash_object):
+    """Clear large model weights from memory after each pipeline stage."""
     hash_object.model = None
     hash_object.processor = None
     gc.collect()
@@ -57,6 +71,7 @@ def free_model(hash_object):
 
 
 def generate_databases(variant, label, settings, input_folders, force):
+    """Generate database files for each configured input folder and model variant."""
     for input_dirname in input_folders:
         input_dir = settings["input_directories"][input_dirname]
         target = os.path.join(settings["working_directory"], "databases", input_dirname, label)
@@ -73,6 +88,7 @@ def generate_databases(variant, label, settings, input_folders, force):
 
 
 def generate_caches(variant, label, settings, force):
+    """Precompute cache files for every distorted folder for one model variant."""
     distorted_root = settings["distorted_directory"]
     cache_root = os.path.join(settings["working_directory"], "cache")
 
@@ -98,6 +114,7 @@ def generate_caches(variant, label, settings, force):
 
 
 def main():
+    """Entry point for the DinoV3 checkpoint sweep across the project pipeline."""
     with open("Settings.json") as file:
         settings = json.load(file)
 
@@ -130,6 +147,7 @@ def main():
         else:
             parser.error(f"Unknown model label '{entry}'. Use label=hf/checkpoint for custom models.")
 
+    # Expand the requested distortion families into the generated folder names.
     folders = distortion_folders(settings, args.distortions)
     print(f"Models: {list(models)}")
     print(f"Evaluating {len(folders)} distortion folders: {folders}")

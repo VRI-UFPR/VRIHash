@@ -1,3 +1,11 @@
+"""DINOv3-based image embedding method.
+
+This implementation mirrors the CLIP-style pipeline used by the repository: it
+extracts normalized global embeddings from each image, stores them in a database,
+and compares them via cosine similarity. The checkpoint is configurable through
+DEFAULT_MODEL_NAME and can be overridden by dynamically generated subclasses.
+"""
+
 from .HashMethod import HashMethod
 import os
 import json
@@ -11,6 +19,7 @@ import time
 
 
 class DinoV3(HashMethod):
+    """DINOv3 feature extractor built on a Hugging Face vision transformer."""
     # Swap for a smaller/larger checkpoint as needed, e.g.:
     #   facebook/dinov3-vits16-pretrain-lvd1689m   (fast, ~small)
     #   facebook/dinov3-vitb16-pretrain-lvd1689m
@@ -40,6 +49,7 @@ class DinoV3(HashMethod):
         self.cache_path = None
 
     def load_ci(self):
+        """Load the DINOv3 model and image processor lazily for one run."""
         if self.model is None:
             from transformers import AutoImageProcessor, AutoModel
 
@@ -54,6 +64,7 @@ class DinoV3(HashMethod):
             print(next(self.model.parameters()).device)
 
     def image_to_features(self, image):
+        """Convert one RGB image to a normalized pooled embedding."""
         image = image.convert("RGB")
         inputs = self.processor(images=image, return_tensors="pt")
         inputs = {k: v.to(self.device) for k, v in inputs.items()}
@@ -66,6 +77,7 @@ class DinoV3(HashMethod):
         return features
 
     def get_similar_images(self, images: dict, cache_path=None):
+        """Compute cosine similarity between query-image features and the database."""
         time1 = time.time()
 
         if cache_path is None:
@@ -73,6 +85,8 @@ class DinoV3(HashMethod):
         if self.databases is None:
             raise Exception("No database set for DinoV3. Use set_database() to set a database.")
 
+        # Load the reference embeddings only once, then keep them in memory for the
+        # remaining experiment logic.
         if self.databases_loaded is None:
             self.databases_loaded = {}
             for database in self.databases:
@@ -127,6 +141,7 @@ class DinoV3(HashMethod):
         return sim_dict
 
     def database_generation(self, images_path, database_path):
+        """Generate a normalized DINOv3 embedding database from a source folder."""
         self.load_ci()
 
         file_extensions = set()
@@ -151,6 +166,7 @@ class DinoV3(HashMethod):
         print(f"Hashes written to {os.path.join(database_path, str(database_partition) + '.pt')}")
 
     def cache_generation(self, images_path, output_path, lenght=-1):
+        """Generate a cache of DINOv3 embeddings for a distorted image folder."""
         self.load_ci()
 
         file_extensions = set()

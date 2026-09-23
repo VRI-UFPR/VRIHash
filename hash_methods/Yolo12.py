@@ -11,12 +11,12 @@ import time
 
 
 def letterbox(image: Image.Image, new_size: int = 640, fill_color=(114, 114, 114)):
-    """
-    Resize + pad an image to a square (new_size x new_size) canvas while preserving
-    aspect ratio, the same way Ultralytics' YOLO preprocessing does it.
+    """Resize and pad an image to a square canvas without distorting its content.
 
-    Returns (canvas, meta) where meta describes where the *real* image content
-    lives inside the padded canvas, so downstream pooling can ignore the padding.
+    The metadata returned by this helper tells the pooling step which pixels belong
+    to the real image and which belong to the letterbox padding. This is important
+    because the YOLO attention feature maps are computed on the padded canvas, but
+    the hash should represent only the visible content.
     """
     w, h = image.size
     scale = min(new_size / w, new_size / h)
@@ -33,6 +33,15 @@ def letterbox(image: Image.Image, new_size: int = 640, fill_color=(114, 114, 114
 
 
 class Yolo12(HashMethod):
+    """YOLOv12 area-attention embedding hash.
+
+    Instead of using the model output for detection tasks directly, this method
+    reads internal area-attention feature maps and pools them into a compact
+    descriptor. This makes it a strong embedding-based baseline for perceptual
+    similarity, while still benefiting from a YOLO backbone tuned for image
+    understanding.
+    """
+
     # Any of the official YOLOv12 checkpoints work here: yolo12n/s/m/l/x.pt
     DEFAULT_MODEL_NAME = "yolo12l.pt"
     DEFAULT_IMG_SIZE = 640
@@ -81,6 +90,7 @@ class Yolo12(HashMethod):
         self.cache_path = None
 
     def load_ci(self):
+        """Load the YOLOv12 model and register the hooks that expose attention features."""
         if self.model is None:
             from ultralytics import YOLO
             from ultralytics.nn.modules.block import AAttn
@@ -156,6 +166,7 @@ class Yolo12(HashMethod):
         return tensor, meta
 
     def _embed_single(self, image: Image.Image):
+        """Build one embedding from the YOLOv12 attention feature map for a single image."""
         tensor, meta = self._preprocess(image)
         tensor = tensor.to(self.device)
 
@@ -176,6 +187,7 @@ class Yolo12(HashMethod):
         return pooled
 
     def image_to_features(self, image):
+        """Produce a normalized embedding with optional rotation augmentation."""
         image = image.convert("RGB")
         angles = self.tta_angles if self.tta_angles else [0]
 
@@ -189,7 +201,7 @@ class Yolo12(HashMethod):
                 result = embeddings[0]
             else:
                 # Average normalized embeddings across rotated variants, then
-                # re-normalize, so no single orientation dominates.
+                # re-normalize so a single orientation does not dominate.
                 normed = [e / e.norm(dim=-1, keepdim=True) for e in embeddings]
                 result = torch.stack(normed, dim=0).mean(dim=0)
 

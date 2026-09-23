@@ -1,13 +1,12 @@
-"""
-AttentionHash.py
+"""Attention-based perceptual hash built on top of a CLIP ViT backbone.
 
-Drop-in replacement/companion for your existing `Vit` HashMethod. Same
-constructor shape, same public methods (load_ci, image_to_features,
-get_similar_images, set_database, find_optimal_threshold,
-calculate_similarity_in_batches, database_generation, cache_generation), so
-it plugs into your current cache-generation / database-generation / matching
-scripts unchanged -- the only different bit is *how* image_to_features turns
-an image into a feature vector, and what that vector represents.
+This file is a drop-in replacement for the existing ViT hash implementation. It
+keeps the same public interface as the rest of the project so it can be used in
+cache generation, database generation, and matching without changing the
+experiment pipeline. The difference is the internal feature extractor: instead of
+using the raw CLIP embedding directly, it produces an attention-weighted sign hash
+that behaves like a compact, robust binary representation while still working in
+the existing cosine-similarity search code.
 
 Where `Vit.image_to_features` returns the raw L2-normalized CLIP embedding
 (continuous, compared via cosine similarity), `AttentionHash.image_to_features`
@@ -109,6 +108,7 @@ class AttentionHash(HashMethod):
     # ------------------------------------------------------------------ #
 
     def load_ci(self):
+        """Load the CLIP ViT backbone and the random-projection hasher once."""
         if self.clip_model is None:
             self.device = "mps" if torch.backends.mps.is_available() else "cpu"
             print(f"Using device: {self.device}")
@@ -160,6 +160,7 @@ class AttentionHash(HashMethod):
     # ------------------------------------------------------------------ #
 
     def get_similar_images(self, images: dict, cache_path=None):
+        """Compare a set of query images against the selected database using cosine similarity."""
         time1 = time.time()
 
         if cache_path is None:
@@ -236,6 +237,7 @@ class AttentionHash(HashMethod):
         return sim_dict
 
     def database_generation(self, images_path, database_path):
+        """Generate the signed attention-hash database for a folder of source images."""
         self.load_ci()
 
         file_extensions = set()
@@ -260,6 +262,7 @@ class AttentionHash(HashMethod):
         print(f"Hashes written to {os.path.join(database_path, str(database_partition) + '.pt')}")
 
     def cache_generation(self, images_path, output_path, lenght=-1):
+        """Generate the cached attention hashes for one distorted image folder."""
         self.load_ci()
 
         file_extensions = set()

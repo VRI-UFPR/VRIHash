@@ -1,19 +1,30 @@
+"""Pre-compute the feature caches for distorted image folders.
+
+The cache files allow repeated experiments to skip re-running expensive image
+feature extraction for every distortion parameter combination. The script loops
+through all distorted image folders and writes the generated cache payloads into
+ the project cache directory.
+"""
+
 import json
 import os
 import argparse
 from hash_methods import HASH_METHODS
 from tqdm import tqdm
 
+
 def generate_cache(method, vit_model="ViT-L-14-quickgelu", vit_pretrained="openai", vit_cache_name=None):
+    """Generate cache files for one selected hash method across all distortion folders."""
     print(f"Generating cache for {method}")
-    # Load settings from JSON file
+    # Load settings from JSON file.
     settings = json.load(open('Settings.json'))
 
-    # Define paths for the distorted images and the cache
+    # Distorted images are grouped by dataset and distortion folder.
     distorted_folder = settings["distorted_directory"]
     cache_folder = os.path.join(settings["working_directory"], "cache")
 
-    # Initialize hash objects
+    # Instantiate the hash object(s) for the selected method. ViT-style methods may
+    # require model-specific initialization parameters.
     hash_objects = []
     for key, value in HASH_METHODS.items():
         if key == method:
@@ -26,25 +37,22 @@ def generate_cache(method, vit_model="ViT-L-14-quickgelu", vit_pretrained="opena
     if method == "vit":
         for hash_object in hash_objects:
             hash_object.load_ci()
-    # hash_objects = [value() for key, value in HASH_METHODS.items()]
     print(f"Hash objects: {hash_objects}")
 
     def process_distortion(directory, distortion):
-        # Build full paths for distorted and cache directories
+        """Generate a cache for a single distortion folder."""
         distorted_path = os.path.join(distorted_folder, directory, distortion)
         cache_path = os.path.join(cache_folder, directory, distortion)
 
-        # Check if cache folder exists, if not create it
         os.makedirs(cache_path, exist_ok=True)
 
-        # Generate cache for each hash object
         for hash_object in hash_objects:
             hash_object.cache_generation(distorted_path, cache_path, -1)
-            print(f"Generated database for {hash_object.__class__.__name__} for {directory} {distortion}")
+            print(f"Generated cache for {hash_object.__class__.__name__} for {directory} {distortion}")
 
     def process_directory(directory):
+        """Generate all distortion caches for one source dataset directory."""
         print(f"Processing directory {directory}")
-        # List all distortions in the directory
         directory_path = os.path.join(distorted_folder, directory)
         distortions = [
             distortion
@@ -52,11 +60,10 @@ def generate_cache(method, vit_model="ViT-L-14-quickgelu", vit_pretrained="opena
             if os.path.isdir(os.path.join(directory_path, distortion))
         ]
         print(f"Distortions: {distortions}")
-        # Process each distortion sequentially
         for distortion in distortions:
             process_distortion(directory, distortion)
 
-    # Process each directory sequentially
+    # Iterate through every dataset directory stored under the distorted images root.
     directories = [
         directory
         for directory in os.listdir(distorted_folder)
@@ -66,6 +73,7 @@ def generate_cache(method, vit_model="ViT-L-14-quickgelu", vit_pretrained="opena
         process_directory(directory)
 
     print("All directories have been processed.")
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Pre-compute hashes for every distorted image folder.")

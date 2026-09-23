@@ -165,3 +165,6 @@ OLD/
 test.py
 *.pt
 *.txt
+
+.venv312/
+.DS_Store

@@ -1,11 +1,10 @@
 {
-    "working_directory": "D:\\Coding\\PerceptionHash\\assets",
-    "distorted_directory": "D:\\thesisdata\\distorted",
+    "working_directory": "/Users/pedro.tricossi/src/UFPR/PHF/assets",
+    "distorted_directory": "/Users/pedro.tricossi/src/UFPR/PHF/distorted",
+    "distractor_directory": "/Users/pedro.tricossi/src/UFPR/PHF/dataset/DISC21out",
     "input_directories": {
-      "MetaTestset_1": "D:\\thesisdata\\Included\\1",
-      "MetaTestset_2": "D:\\thesisdata\\Included\\2",
-      "MetaTestset_3": "D:\\thesisdata\\Not-included",
-      "ImSim": "D:\\thesisdata/SimIm/0"
+      "DISC21in": "/Users/pedro.tricossi/src/UFPR/PHF/dataset/DISC21in",
+      "DISC21out": "/Users/pedro.tricossi/src/UFPR/PHF/dataset/DISC21out"
     },
     "distortion_settings": {
       "rotate": [90, 180, 270],
@@ -13,7 +12,22 @@
       "blur": [2, 5],
       "color_distortion": [0.3, 0.5, 0.7],
       "compression": [30, 50, 70],
-      "crop_rotation": [15, 10]
+      "crop_rotation": [15, 10],
+      "noise": [10, 25, 50],
+      "watermark": [0.3, 0.5, 0.7],
+      "crop": [0.1, 0.3, 0.5],
+      "overlay": [0.3, 0.5, 0.7],
+      "collage": [2, 3],
+      "occlusion": [0.3, 0.5],
+      "patch_shuffle": [4, 8],
+      "perspective": [0.1, 0.2],
+      "elastic": [0.03, 0.06],
+      "pixelate": [16, 32],
+      "caption": [0.15, 0.25],
+      "solarize": [0, 64, 128],
+      "posterize": [2, 3],
+      "channel_shuffle": ["gbr", "brg"],
+      "double_compression": [5, 15]
     },
     "amount_of_forced_mistakes": 3,
     "distortion_name_dict":{
@@ -25,11 +39,43 @@
       "compression": "compressed",
       "crop_rotation": "croprotated",
       "color_distortion": "color-distorted",
-      "rotate": "rotated"
+      "rotate": "rotated",
+      "noise": "noised",
+      "watermark": "watermarked",
+      "crop": "cropped",
+      "overlay": "overlaid",
+      "collage": "collaged",
+      "occlusion": "occluded",
+      "patch_shuffle": "patchshuffled",
+      "perspective": "warped",
+      "elastic": "elastic",
+      "pixelate": "pixelated",
+      "caption": "captioned",
+      "solarize": "solarized",
+      "posterize": "posterized",
+      "channel_shuffle": "channelshuffled",
+      "double_compression": "doublecompressed"
     },
     "cache_name_dict":{
       "Phash": "Phash.json",
-      "Vit": "ViT.pt"
+      "Dhash": "Dhash.json",
+      "PDQhash": "PDQhash.json",
+      "Phash_256": "Phash_256.json",
+      "Dhash_256": "Dhash_256.json",
+      "Phash_144": "Phash_144.json",
+      "Dhash_144": "Dhash_144.json",
+      "Vit": "ViT.pt",
+      "AttentionHash": "AttentionHash.pt",
+      "Phash_Vit": "Phash_Vit.json",
+      "Dhash_Vit": "Dhash_Vit.json",
+      "Phash_Dhash": "Phash_Dhash.json",
+      "Phash144_Vit": "Phash144_Vit.json",
+      "Dhash144_Vit": "Dhash144_Vit.json",
+      "Phash144_Dhash144": "Phash144_Dhash144.json",
+      "Yolo12": "Yolo12.pt",
+      "DinoV3": "DinoV3.pt",
+      "Dinov3_Convx": "Dinov3_Convx.pt",
+      "Yolo12_DinoV3": "Yolo12_DinoV3.pt"
     }
     
 }

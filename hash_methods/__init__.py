@@ -12,6 +12,10 @@ from .Dhash_Vit import Dhash_Vit
 from .Dhash144_Vit import Dhash144_Vit
 from .Phash144_Vit import Phash144_Vit
 from .Phash144_Dhash144 import Phash144_Dhash144
+from .AttentionHash import AttentionHash
+from .Yolo12 import Yolo12
+from .DinoV3 import DinoV3
+from .Yolo12_DinoV3 import Yolo12_DinoV3
 import numpy as np
 import itertools
 
@@ -22,6 +26,7 @@ def combinations(*args):
 HASH_METHODS = {
     "phash": Phash,
     "vit": Vit,
+    "attention_vit": AttentionHash,
     "phash_vit": Phash_Vit,
     "pdqhash": PDQhash,
     "dhash": Dhash,
@@ -33,7 +38,11 @@ HASH_METHODS = {
     "dhash_vit": Dhash_Vit,
     "dhash144_vit": Dhash144_Vit,
     "phash144_vit": Phash144_Vit,
-    "phash144_dhash144": Phash144_Dhash144
+    "phash144_dhash144": Phash144_Dhash144,
+    "yolo12": Yolo12,
+    "dinov3": DinoV3,
+    "yolo12_dinov3": Yolo12_DinoV3,
+    "dinov3_convx": DinoV3
 }
 
 thresholds = {}
@@ -41,6 +50,11 @@ thresholds = {}
 thresholds["general_accuracy"] = {
     "Phash": np.append(np.linspace(0.4,0.8,8,endpoint=False), np.linspace(0.8,1.0, 11)),
     "Vit": [0.9],
+    "AttentionHash": [0.9],
+    "Yolo12": [0.9],
+    "DinoV3": [0.9],
+    "Dinov3_Convx": [0.9],
+    "Yolo12_DinoV3": [0.9],
     "Phash_Vit": np.append(np.linspace(0.4,0.8,8,endpoint=False), np.linspace(0.8,1.0, 11)),
     "WaveletHash": np.append(np.linspace(0.4,0.8,8,endpoint=False), np.linspace(0.8,1.0, 11)),
     "Dhash": np.append(np.linspace(0.4,0.8,8,endpoint=False), np.linspace(0.8,1.0, 11)),
@@ -49,6 +63,8 @@ thresholds["general_accuracy"] = {
 thresholds["roc_curve"] = {
     "Phash": [],
     "Vit": np.concatenate((np.linspace(0.8,0.9,9, endpoint=False), np.linspace(0.9,1.0,20))),
+    "Dinov3_Convx": np.concatenate((np.linspace(0.8,0.9,9, endpoint=False), np.linspace(0.9,1.0,20))),
+    "AttentionHash": [],
     "Phash_Vit": [],
     "WaveletHash": [],
     "Dhash": [],
@@ -57,6 +73,11 @@ thresholds["roc_curve"] = {
 thresholds["forced_mistake"] = {
     "Phash": [],
     "Vit": np.linspace(0,1.0,100),
+    "AttentionHash": np.linspace(0,1.0,100),
+    "Yolo12": np.linspace(0,1.0,100),
+    "DinoV3": np.linspace(0,1.0,100),
+    "Dinov3_Convx": np.linspace(0,1.0,100),
+    "Yolo12_DinoV3": np.linspace(0,1.0,100),
     "Phash_Vit": [],
     "WaveletHash": [],
     "Dhash": [],
@@ -75,61 +96,56 @@ for i in range(64,0,-1):
     thresholds["roc_curve"]['Phash_Dhash'].append(i/64)
     thresholds["forced_mistake"]['Phash_Dhash'].append(i/64)
 
+thresholds["optimal_threshold"] = {}
 
-
-
-# thresholds["optimal_threshold"] = {
-#     # "Phash": [element for element in thresholds["roc_curve"]['Phash'] if element > 0.6],
-#     "Phash": [0, 0.3, 0.5, 0.6, 0.7, 0.8] + list(np.linspace(0.9,1.0,11, endpoint=True)),
-#     "PDQhash": [element for element in thresholds["roc_curve"]['Phash'] if element > 0.6],
-#     "Vit": [0, 0.3] + list(np.linspace(0.6,1.0,10, endpoint=True)),
-#     # "Vit": np.linspace(0,0.7,8, endpoint=True),
-#     "Phash_Vit": "",
-#     "Dhash": [0, 0.3, 0.5, 0.6, 0.7, 0.8, 0.82, 0.84, 0.86, 0.88, 0.9, 0.925] + list(np.linspace(0.94,1.0,7, endpoint=True)),
-#     "Phash_Dhash": "",
-#     "Phash_256": [element for element in thresholds["roc_curve"]['Phash'] if element > 0.6],
-#     "Dhash_256": [element for element in thresholds["roc_curve"]['Phash'] if element > 0.6],
-#     "Phash_144": [0, 0.3,0.6, 0.7, 0.8] + list(np.linspace(0.85,0.95,11, endpoint=True)) + [1.0],
-#     "Dhash_144": [0, 0.3,0.6, 0.7, 0.8] + list(np.linspace(0.9,1.0,11, endpoint=True)),
-    
-
-
-# }
-# thresholds["optimal_threshold"]["Phash_Vit"] = combinations(thresholds["optimal_threshold"]["Phash"], thresholds["optimal_threshold"]["Vit"])
-# thresholds["optimal_threshold"]["Phash_Dhash"] = combinations(thresholds["optimal_threshold"]["Phash"], thresholds["optimal_threshold"]["Dhash"])
-# thresholds["optimal_threshold"]["Dhash_Vit"] = combinations(thresholds["optimal_threshold"]["Dhash"], thresholds["optimal_threshold"]["Vit"])
-# thresholds["optimal_threshold"]["Dhash144_Vit"] = combinations(thresholds["optimal_threshold"]["Dhash_144"], thresholds["optimal_threshold"]["Vit"])
-# thresholds["optimal_threshold"]["Phash144_Vit"] = combinations(thresholds["optimal_threshold"]["Phash_144"], thresholds["optimal_threshold"]["Vit"])
-# thresholds["optimal_threshold"]["Phash144_Dhash144"] = combinations(thresholds["optimal_threshold"]["Phash_144"], thresholds["optimal_threshold"]["Dhash_144"])
-
-
-thresholds["optimal_threshold"] = {
-    "Phash": [0.922],
-    "PDQhash": [0.812],
-    "Vit": [0.945],
-    "Dhash": [0.969],
-    "Phash_256": [0.875],
-    "Dhash_256": [0.922],
-    "Phash_144": [0.906],
-    "Dhash_144": [0.938],
-    
-
-
+_BIT_RESOLUTION = {
+    "Phash": 64,
+    "Dhash": 64,
+    "PDQhash": 256,
+    "Phash_256": 256,
+    "Dhash_256": 256,
+    "Phash_144": 144,
+    "Dhash_144": 144,
+    # Combined methods return the similarity matrix of their primary hash.
+    "Phash_Vit": 64,
+    "Dhash_Vit": 64,
+    "Phash_Dhash": 64,
+    "Phash144_Vit": 144,
+    "Dhash144_Vit": 144,
+    "Phash144_Dhash144": 144,
+    "Dinov3_Convx": 64,
 }
-thresholds["optimal_threshold"]["Phash_Vit"] = [(0.910,0.3)]
-thresholds["optimal_threshold"]["Phash_Dhash"] = [(0.922,0.812)]
-thresholds["optimal_threshold"]["Dhash_Vit"] = [(0.925,0.822)]
-thresholds["optimal_threshold"]["Dhash144_Vit"] = [(0.920,0.778)]
-thresholds["optimal_threshold"]["Phash144_Vit"] = [(0.910,0)]
-thresholds["optimal_threshold"]["Phash144_Dhash144"] = [(0.910,0.700)]
 
-print( thresholds["optimal_threshold"]["Dhash144_Vit"])
+# ViT similarities are cosine distances, not Hamming ratios, so they need a continuous sweep.
+_VIT_SWEEP = list(np.linspace(1.0, 0.0, 201))
+
+def _bit_sweep(bits):
+    return [i / bits for i in range(bits, -1, -1)]
+
+for _name, _bits in _BIT_RESOLUTION.items():
+    thresholds["roc_curve"][_name] = _bit_sweep(_bits)
+    thresholds["optimal_threshold"][_name] = _bit_sweep(_bits)
+
+thresholds["roc_curve"]["Vit"] = _VIT_SWEEP
+thresholds["optimal_threshold"]["Vit"] = _VIT_SWEEP
+thresholds["roc_curve"]["AttentionHash"] = _VIT_SWEEP
+thresholds["optimal_threshold"]["AttentionHash"] = _VIT_SWEEP
+# Yolo12 also returns cosine similarities from the area-attention embedding,
+# so it uses the same continuous sweep as Vit/AttentionHash rather than a
+# bit-resolution sweep.
+thresholds["roc_curve"]["Yolo12"] = _VIT_SWEEP
+thresholds["optimal_threshold"]["Yolo12"] = _VIT_SWEEP
+thresholds["roc_curve"]["DinoV3"] = _VIT_SWEEP
+thresholds["optimal_threshold"]["DinoV3"] = _VIT_SWEEP
+thresholds["roc_curve"]["Yolo12_DinoV3"] = _VIT_SWEEP
+thresholds["optimal_threshold"]["Yolo12_DinoV3"] = _VIT_SWEEP
 
 RESULT_THRESHOLDS = thresholds
 
 AMOUNT_OF_IMAGES = {
     "Phash": 50000,
     "Vit": 50000,
+    "AttentionHash": 50000,
     "Phash_Vit": 50000,
     "Dhash": 50000,
     "Phash_Dhash": 50000,
@@ -141,30 +157,17 @@ AMOUNT_OF_IMAGES = {
     "Dhash_Vit": 50000,
     "Dhash144_Vit": 50000,
     "Phash144_Vit": 50000,
-    "Phash144_Dhash144": 50000 
+    "Phash144_Dhash144": 50000,
+    "Yolo12": 50000,
+    "DinoV3": 50000,
+    "Dinov3_Convx": 50000,
+    "Yolo12_DinoV3": 50000,
 }
-
-# AMOUNT_OF_IMAGES = {
-#     "Phash": 100,
-#     "Vit": 100,
-#     "Phash_Vit": 100,
-#     "WaveletHash": 100,
-#     "Dhash": 100,
-#     "Phash_Dhash": 100,
-#     "PDQhash": 100,
-#     "Phash_256": 100,
-#     "Dhash_256": 100,
-#     "Phash_144": 100,
-#     "Dhash_144": 100,
-#     "Dhash_Vit": 100,
-#     "Dhash144_Vit": 100,
-#     "Phash144_Vit": 100,
-#     "Phash144_Dhash144": 100 
-# }
 
 AMOUNT_OF_THREADS = {
     "Phash": None,
     "Vit": 8,
+    "AttentionHash": 8,
     "Phash_Vit": None,
     "Dhash": None,
     "Phash_Dhash": None,
@@ -177,6 +180,8 @@ AMOUNT_OF_THREADS = {
     "Dhash144_Vit": None,
     "Phash144_Vit": None,
     "Phash144_Dhash144": None,
+    "Yolo12": 8,
+    "DinoV3": 8,
+    "Dinov3_Convx": 8,
+    "Yolo12_DinoV3": 8,
 }
-
-

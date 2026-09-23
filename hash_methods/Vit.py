@@ -1,7 +1,7 @@
 from .HashMethod import HashMethod
 import os
 import json
-from clip_interrogator import Config, Interrogator
+import open_clip
 import torch
 import torch.nn.functional as F
 import numpy as np
@@ -10,22 +10,45 @@ from tqdm import tqdm
 from Utilities import extract_number
 import time
 
-
 class Vit(HashMethod):
-    def __init__(self):
+    DEFAULT_MODEL_NAME = "ViT-L-14-quickgelu"
+    DEFAULT_PRETRAINED = "openai"
+
+    def __init__(self, model_name=DEFAULT_MODEL_NAME, pretrained=DEFAULT_PRETRAINED, cache_name="ViT"):
         self.databases = None
         with open("Settings.json") as file:
             settings = json.load(file)
         self.database_path = os.path.join(settings["working_directory"], "databases")
-        self.ci = None
+        self.model_name = model_name
+        self.pretrained = pretrained
+        self.cache_filename = cache_name if cache_name.endswith(".pt") else f"{cache_name}.pt"
+        self.clip_model = None
+        self.preprocess = None
+        self.device = None
         self.databases_loaded = None
         self.new_fp = {}
         self.cache = None
         self.cache_path = None
 
     def load_ci(self):
-        if self.ci is None:
-            self.ci = Interrogator(Config(clip_model_name="ViT-L-14/openai"))
+        if self.clip_model is None:
+            self.device = "mps" if torch.backends.mps.is_available() else "cpu"
+
+            print(f"Using device: {self.device}")
+
+            self.clip_model, _, self.preprocess = open_clip.create_model_and_transforms(
+                self.model_name, pretrained=self.pretrained, device=self.device
+            )
+            self.clip_model.eval()
+
+            print(next(self.clip_model.parameters()).device)
+
+    def image_to_features(self, image):
+        image_input = self.preprocess(image).unsqueeze(0).to(self.device)
+        with torch.no_grad():
+            features = self.clip_model.encode_image(image_input)
+            features = features / features.norm(dim=-1, keepdim=True)
+        return features
 
     def get_similar_images(self, images: dict, cache_path=None):
         time1 = time.time()
@@ -40,7 +63,7 @@ class Vit(HashMethod):
         if self.databases_loaded is None:
             self.databases_loaded = {}
             for database in self.databases:
-                device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+                device = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
                 # device = torch.device("cpu")
                 self.databases_loaded[database] = torch.load(os.path.join(self.database_path, database, "Vit", "0.pt"), map_location=device)
                 self.databases_loaded[database] = torch.cat(self.databases_loaded[database], dim=0)
@@ -49,8 +72,8 @@ class Vit(HashMethod):
 
         # Load cache if it hasn't been loaded yet
         if cache_path is not None and cache_path != self.cache_path:
-            device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-            self.cache = torch.load(os.path.join(cache_path, "ViT.pt"), map_location=device)
+            device = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
+            self.cache = torch.load(os.path.join(cache_path, self.cache_filename), map_location=device)
             self.cache = torch.cat(self.cache , dim=0)
             self.cache = torch.nn.functional.normalize(self.cache, p=2, dim=1)
             self.cache_path = cache_path
@@ -128,9 +151,10 @@ class Vit(HashMethod):
         
         for index in tqdm(range(len(os.listdir(images_path)))):
             file_path = os.path.join(images_path, str(index)+extension)
-            with Image.open(file_path).convert("RGB") as image:
-                features = self.ci.image_to_features(image)
-                feature_vectors.append(features.cpu())
+            with Image.open(file_path) as image:
+                image = image.convert("RGB")
+                features = self.image_to_features(image)
+                feature_vectors.append(features.detach().cpu())
         
         database_partition = 0
         torch.save(feature_vectors, os.path.join(database_path, str(database_partition)+".pt"))
@@ -154,11 +178,12 @@ class Vit(HashMethod):
         for filename in tqdm(files):
             if filename.endswith(extension):  # Check if the file has the right extension
                 file_path = os.path.join(images_path, filename)
-                with Image.open(file_path).convert("RGB") as image:
-                    features = self.ci.image_to_features(image)
-                    feature_vectors.append(features.cpu())
+                with Image.open(file_path) as image:
+                    image = image.convert("RGB")
+                    features = self.image_to_features(image)
+                    feature_vectors.append(features.detach().cpu())
                 if len(feature_vectors) == lenght:
                     break
         
-        torch.save(feature_vectors, os.path.join(output_path, str("ViT")+".pt"))
+        torch.save(feature_vectors, os.path.join(output_path, self.cache_filename))
         # print(f"Hashes written to {os.path.join(output_path, str("ViT")+'.pt')}")

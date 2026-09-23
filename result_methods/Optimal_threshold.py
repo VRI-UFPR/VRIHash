@@ -131,7 +131,7 @@ class Optimal_threshold():
         # progress_bar = tqdm(total=total, leave=False)
         # progress_bar.set_description(f"ROC Curve: {folder} with {distortion} with {current_hash_object.__class__.__name__}")
         imgs = {}
-        should_be_found = folder in os.listdir(self.databases_path)
+        should_be_found = folder in current_hash_object.databases
         file_list = sorted(os.listdir(folder_path), key=lambda file: extract_number(file, ".*" + "-", "-" + self.distortion_name_dict[distortion.split('-')[0]], ".*"))
 
         counter = AMOUNT_OF_IMAGES[current_hash_object.__class__.__name__]
@@ -264,10 +264,16 @@ class Optimal_threshold():
     def load_cache(self, cache_folder):
         self.cache_dict = {}
         for folder in os.listdir(cache_folder):
+            folder_path = os.path.join(cache_folder, folder)
+            if not os.path.isdir(folder_path):
+                continue
             self.cache_dict[folder] = {}
-            for distortion in os.listdir(os.path.join(cache_folder, folder)):
+            for distortion in os.listdir(folder_path):
+                distortion_path = os.path.join(folder_path, distortion)
+                if not os.path.isdir(distortion_path):
+                    continue
                 for hash_object in self.hash_objects:
-                        self.cache_dict[folder][distortion] = cache_folder + "/" + folder + "/" + distortion
+                        self.cache_dict[folder][distortion] = distortion_path
 
 
 

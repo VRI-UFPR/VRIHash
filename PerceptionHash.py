@@ -45,6 +45,7 @@ class PerceptionHash:
         self.hash_objects = self.get_hash_objects()
         self.generate_graphs()
         self.generate_report()
+        
     def variable_check(self):
         # check hashing techniques is valid
         for technique in self.hashing_techniques:
@@ -57,8 +58,9 @@ class PerceptionHash:
         # check databases exist
         for database in self.databases:
             for technique in self.hashing_techniques:
-                if not os.path.exists(os.path.join(self.settings["working_directory"],"databases", database, technique)):
-                    raise Exception(f"Database for {technique} not found in {database}")
+                method_name = HASH_METHODS[technique].__name__
+                if not os.path.exists(os.path.join(self.settings["working_directory"],"databases", database, method_name)):
+                    raise Exception(f"Database for {method_name} not found in {database}")
             
 
     def get_folders_to_hash(self):

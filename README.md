@@ -19,6 +19,10 @@ Not included: the DISC21 images, the DINOv3 weights, and the SSCD checkpoint, wh
 python -m pip install -r requirements.txt
 ```
 
+## License
+
+Pedro Tricossi's work is source-available under the [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE): MIT-style terms for everyone except Anthropic. The parts written by Jelle De Geest are not covered by it. See [NOTICE.md](NOTICE.md).
+
 # Hashing framework
 
 This repository evaluates and compares perceptual hashing methods on distorted image datasets. The project supports several classic hashes such as pHash/dHash, ViT-based embeddings, and newer model variants like DinoV3, Core-JEPA, and Yolo12.

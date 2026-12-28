@@ -8,6 +8,13 @@ import re
 FULL_DB_PATH = "D:/thesisdata/Included"
 NOT_IN_DB_PATH = "D:/thesisdata/Not-included"
 
+def sanitize_experiment_name(name):
+    """Reduce a user supplied experiment name to a token safe for file/folder names."""
+    cleaned = re.sub(r"[^A-Za-z0-9._-]+", "_", name.strip()).strip("._-")
+    if not cleaned:
+        raise ValueError(f"Experiment name {name!r} contains no usable characters")
+    return cleaned
+
 def concatenate_images(image_path1, image_path2, output_path):
     image1 = Image.open(image_path1)
     image2 = Image.open(image_path2)

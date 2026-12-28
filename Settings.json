@@ -1,10 +1,15 @@
 {
-    "working_directory": "/Users/pedro.tricossi/src/UFPR/PHF/assets",
-    "distorted_directory": "/Users/pedro.tricossi/src/UFPR/PHF/distorted",
-    "distractor_directory": "/Users/pedro.tricossi/src/UFPR/PHF/dataset/DISC21out",
+    "working_directory": "../assets",
+    "distorted_directory": "../distorted",
+    "distractor_directory": "../dataset/DISC21out",
     "input_directories": {
-      "DISC21in": "/Users/pedro.tricossi/src/UFPR/PHF/dataset/DISC21in",
-      "DISC21out": "/Users/pedro.tricossi/src/UFPR/PHF/dataset/DISC21out"
+      "DISC21in": "../dataset/DISC21in",
+      "DISC21out": "../dataset/DISC21out"
+    },
+    "benchmark": {
+      "in_directory": "../disc21/references_0/images/references",
+      "out_directory": "../disc21/train_19/images/train",
+      "amount": 50000
     },
     "distortion_settings": {
       "rotate": [90, 180, 270],
@@ -15,19 +20,12 @@
       "crop_rotation": [15, 10],
       "noise": [10, 25, 50],
       "watermark": [0.3, 0.5, 0.7],
-      "crop": [0.1, 0.3, 0.5],
       "overlay": [0.3, 0.5, 0.7],
       "collage": [2, 3],
       "occlusion": [0.3, 0.5],
       "patch_shuffle": [4, 8],
-      "perspective": [0.1, 0.2],
-      "elastic": [0.03, 0.06],
       "pixelate": [16, 32],
-      "caption": [0.15, 0.25],
-      "solarize": [0, 64, 128],
-      "posterize": [2, 3],
-      "channel_shuffle": ["gbr", "brg"],
-      "double_compression": [5, 15]
+      "solarize": [0, 64, 128]
     },
     "amount_of_forced_mistakes": 3,
     "distortion_name_dict":{

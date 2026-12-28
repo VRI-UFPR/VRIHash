@@ -44,7 +44,8 @@ class Vit(HashMethod):
     def load_ci(self):
         """Load the OpenCLIP model and preprocessing pipeline once per instance."""
         if self.clip_model is None:
-            self.device = "mps" if torch.backends.mps.is_available() else "cpu"
+            self.device = ("cuda" if torch.cuda.is_available()
+                           else "mps" if torch.backends.mps.is_available() else "cpu")
 
             print(f"Using device: {self.device}")
 

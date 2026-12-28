@@ -1,28 +1,29 @@
 import subprocess
+import sys
 
 command_1 = [
-    'C:/Users/jelle/AppData/Local/Programs/Python/Python311/python.exe',
+    sys.executable,
     './ImageDistorter.py',
     '-m', 'rotation',
     '-i', 'MetaTestset_1'
 ]
 
 command_2 = [
-    'C:/Users/jelle/AppData/Local/Programs/Python/Python311/python.exe',
+    sys.executable,
     './ImageDistorter.py',
     '-m', 'crop_rotation',
     '-i', 'MetaTestset_1'
 ]
 
 command_3 = [
-    'C:/Users/jelle/AppData/Local/Programs/Python/Python311/python.exe',
+    sys.executable,
     './ImageDistorter.py',
     '-m', 'rotation',
     '-i', 'MetaTestset_2'
 ]
 
 command_4 = [
-    'C:/Users/jelle/AppData/Local/Programs/Python/Python311/python.exe',
+    sys.executable,
     './ImageDistorter.py',
     '-m', 'crop_rotation',
     '-i', 'MetaTestset_2'

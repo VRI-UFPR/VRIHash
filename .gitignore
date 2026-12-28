@@ -168,3 +168,4 @@ test.py
 
 .venv312/
 .DS_Store
+!requirements.txt

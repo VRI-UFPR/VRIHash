@@ -1,0 +1,19 @@
+# Versions used for the paper-era code (Python 3.14, Apple silicon)
+clip-interrogator==0.6.0
+matplotlib==3.11.1
+numpy==2.5.3
+open_clip_torch==3.3.0
+pdqhash==0.2.8
+Perception==0.9.2
+Pillow==12.3.0
+scipy==1.18.1
+torch==2.14.0
+torchao==0.18.0
+torchvision==0.29.0
+tqdm==4.70.0
+transformers==5.16.1
+
+# Optional
+# mapminer==0.2.0   # hash_methods/Jepa.py
+# ultralytics       # hash_methods/Yolo12.py
+# seaborn           # scripts/SimIm*.py

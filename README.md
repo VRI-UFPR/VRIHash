@@ -1,6 +1,27 @@
-# PerceptionHash
+# VRIHash
 
-This repository evaluates and compares perceptual hashing methods on distorted image datasets. The project supports several classic hashes such as pHash/dHash, ViT-based embeddings, and newer model variants like DinoV3 and Yolo12.
+Code for the paper **VRIHash: Catching What Perceptual Hashes Miss** (Pedro Tricossi, Luiz Carlos P. Albini, Eduardo Todt), accepted at IEEE ICIT 2027.
+
+VRIHash is a training-free second-stage hash that runs behind PDQ. It uses a frozen DINOv3 ViT-S/16 with post-processing estimated from unlabeled images. In the code it is `vrihash_fast` (`hash_methods/VRIHashPlus.py`).
+
+This repository extends [PerceptionHash](https://github.com/JelleDeGeest/PerceptionHash) by Jelle De Geest. See `CITATION.cff` to cite the paper.
+
+## Paper results
+
+- `paper/tone_benchmark_supplement.md`: full specification, per-edit results and reproduction commands for the 24 tone and filter edits.
+- `scripts/attack_sweep.py`, `scripts/tone_stats.py`, `scripts/tone_table.py`: produce those results.
+- `run_benchmark.py`: the full-scale DISC21 benchmark (see step 7 below).
+- `paper/results/`: stored metrics and bootstrap replicates.
+
+Not included: the DISC21 images, the DINOv3 weights, and the SSCD checkpoint, which goes in `cache/sscd/sscd_disc_mixup.torchscript.pt`. The scripts read benchmark data from `../assets/benchmark/`, next to this repository; set the image folders in `Settings.json`.
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+# Hashing framework
+
+This repository evaluates and compares perceptual hashing methods on distorted image datasets. The project supports several classic hashes such as pHash/dHash, ViT-based embeddings, and newer model variants like DinoV3, Core-JEPA, and Yolo12.
 
 ## Project overview
 
@@ -22,6 +43,7 @@ The workflow is usually:
 - `PerceptionHash.py`: Orchestrates the main experiment pipeline.
 - `run_experiment.py`: Runs a standard hash comparison across configured distortions.
 - `run_dinov3_sweep.py`: Sweeps multiple DinoV3 checkpoints through the full pipeline.
+- `run_jepa_sweep.py`: Runs Core-JEPA weight URLs through the full pipeline.
 - `Settings.json`: Project paths and distortion parameters.
 - `Utilities.py`: File and dataset utilities shared across scripts.
 
@@ -98,6 +120,42 @@ python run_dinov3_sweep.py \
 
 This is useful when you want to compare multiple DinoV3 checkpoints without overwriting one another's output folders.
 
+### 6) Run Core-JEPA
+
+Core-JEPA uses the `mapminer` package and downloads its weights from the configured URL. Install the optional dependency before running it:
+
+```bash
+python -m pip install mapminer
+python run_jepa_sweep.py \
+  -d collage pixelate \
+  -g roc general_accuracy \
+  -i DISC21in DISC21out \
+  -b DISC21in \
+  -s database cache experiment
+```
+
+To evaluate other compatible weight files, pass `-m label=checkpoint-URL`. `--image-size` and `--gem-p` override the model class defaults. The Core-JEPA weights are licensed CC-BY-NC-3.0 and were fine-tuned for satellite/aerial imagery; verify the model card's usage terms and validate suitability for the target image domain before relying on results.
+
+### 7) Run the paper benchmark
+
+`run_benchmark.py` runs the full-scale DISC21 evaluation (50k database, 50k IN + 50k OUT queries) without writing distorted images to disk. Every stage is resumable.
+
+```bash
+# The seven ViTHash distortions (one parameter each, mirroring included)
+python run_benchmark.py --folders vithash \
+  -t phash_256 dhash_256 pdqhash vit DinoV3_vits16 DinoV3_vits16plus
+
+# Larger backbones on a query subset (the database keeps all 50k images)
+python run_benchmark.py --folders vithash --queries 10000 \
+  -t DinoV3_vitb16=facebook/dinov3-vitb16-pretrain-lvd1689m \
+     DinoV3_vitl16=facebook/dinov3-vitl16-pretrain-lvd1689m
+
+# Report over whatever has been evaluated
+python run_benchmark.py -s report --folders vithash
+```
+
+`--folders` takes exact folder names (`rotate-90`, `mirror`, ...) or a protocol name; without it, `-d` selects whole families from `Settings.json`. `metrics.csv` reports two scorings: one decision per query (`global_*`, `best_f1_*`) and the pair-level scoring of the ViTHash paper (`pair_*`), where every database image above the threshold counts as a match. Query hashes are stored with the results (`--no-save-embeddings` to disable).
+
 ## Common hash method names
 
 The project registers methods using the following short names in the CLI:
@@ -111,6 +169,7 @@ The project registers methods using the following short names in the CLI:
 - `dhash_vit`
 - `yolo12`
 - `dinov3`
+- `core_jepa`
 - `yolo12_dinov3`
 
 Use these names when passing `-t/--hashes` to the experiment scripts.

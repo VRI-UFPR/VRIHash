@@ -18,27 +18,28 @@ from result_methods import RESULT_METHODS
 # used in the CLI (for example rotate or blur), while the values are the exact
 # folder suffixes created by the distortion pipeline.
 DISTORTION_METHODS = {
-    "rotate": "rotation",
-    "scale": "scale",
-    "blur": "blur",
-    "color_distortion": "distort_color",
-    "compression": "compression",
-    "crop_rotation": "crop_rotation",
-    "noise": "noise",
-    "watermark": "watermark",
-    "crop": "crop",
+    # "scale": "scale", -- solved
+    # "blur": "blur", -- solved
+    # "color_distortion": "distort_color", -- solved
+    # "compression": "compression", -- solved
+    # "crop_rotation": "crop_rotation", -- solved
+    # "noise": "noise", -- solved
+    # "watermark": "watermark", -- solved
+    # "occlusion": "occlusion", -- solved
+    # "perspective": "perspective", -- solved
+    # "elastic": "elastic", -- solved
+    # "caption": "caption", -- solved
+    # "posterize": "posterize", -- solved
+    # "channel_shuffle": "channel_shuffle", -- solved
+    
+    # "rotate": "rotation",
+    # "double_compression": "double_compression",
+    # "crop": "crop",
     "overlay": "overlay",
     "collage": "collage",
-    "occlusion": "occlusion",
-    "patch_shuffle": "patch_shuffle",
-    "perspective": "perspective",
-    "elastic": "elastic",
+    # "patch_shuffle": "patch_shuffle",
     "pixelate": "pixelate",
-    "caption": "caption",
-    "solarize": "solarize",
-    "posterize": "posterize",
-    "channel_shuffle": "channel_shuffle",
-    "double_compression": "double_compression",
+    # "solarize": "solarize",
 }
 
 
@@ -86,11 +87,16 @@ if __name__ == "__main__":
         '-b', '--database', type=str, default="DISC21in",
         help="Input folder whose hash database is used as the reference set."
     )
+    parser.add_argument(
+        '-n', '--name', type=str, default=None,
+        help="Experiment name added to the results folder, e.g. results/<name> - <timestamp>."
+    )
     args = parser.parse_args()
 
     # Convert the logical distortion families into the actual subdirectories that
     # were produced by the distortion generator.
     folders = distortion_folders(settings, args.distortions)
+    
     print(f"Evaluating {len(folders)} distortion folders: {folders}")
 
     PerceptionHash(
@@ -101,4 +107,5 @@ if __name__ == "__main__":
         graphs=args.graphs,
         databases=[args.database],
         cache=True,
+        name=args.name,
     )

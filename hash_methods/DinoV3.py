@@ -6,16 +6,49 @@ and compares them via cosine similarity. The checkpoint is configurable through
 DEFAULT_MODEL_NAME and can be overridden by dynamically generated subclasses.
 """
 
+try:
+    from transformers import TorchAoConfig
+except ImportError:  # pragma: no cover - Transformers may not expose this path
+    TorchAoConfig = None
+
 from .HashMethod import HashMethod
 import os
 import json
 import torch
 import torch.nn.functional as F
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter, ImageOps
+from scipy.ndimage import rotate as scipy_rotate
 from tqdm import tqdm
 from Utilities import extract_number
 import time
+
+try:
+    from torchao.quantization.quant_api import IntxWeightOnlyConfig, Int8WeightOnlyConfig
+    from torchao.quantization.granularity import PerGroup
+except ImportError:  # pragma: no cover - some TorchAO builds omit these configs
+    IntxWeightOnlyConfig = None
+    Int8WeightOnlyConfig = None
+    PerGroup = None
+
+
+def _build_quant_type(mode):
+    """Return a TorchAO config for `mode`, or None when it is not installable here.
+
+    The CUDA-only int4 kernels (tinygemm/mslk) are unavailable on CPU and MPS, so
+    int4 goes through the portable low-bit `IntxWeightOnlyConfig` path instead.
+    """
+    if mode == "none":
+        return None
+    if mode == "int4":
+        if IntxWeightOnlyConfig is None or PerGroup is None:
+            return None
+        return IntxWeightOnlyConfig(weight_dtype=torch.int4, granularity=PerGroup(128))
+    if mode == "int8":
+        if Int8WeightOnlyConfig is None:
+            return None
+        return Int8WeightOnlyConfig()
+    raise ValueError(f"Unknown quantization mode: {mode!r} (expected int4, int8 or none)")
 
 
 class DinoV3(HashMethod):
@@ -29,13 +62,23 @@ class DinoV3(HashMethod):
     # model card and run `huggingface-cli login` (or set HF_TOKEN) before use.
     DEFAULT_MODEL_NAME = "facebook/dinov3-vits16-pretrain-lvd1689m"
 
-    def __init__(self, model_name=None, cache_name=None):
+    # "int4", "int8" or "none"; override per run with the DINOV3_QUANTIZATION env var.
+    DEFAULT_QUANTIZATION = "none"
+
+    # Input resolution and inference precision; subclasses override them (e.g. VRIHash at 320 / fp16).
+    INPUT_SIZE = 512
+    DTYPE = torch.float32
+
+    def __init__(self, model_name=None, cache_name=None, quantization=None):
         self.databases = None
         with open("Settings.json") as file:
             settings = json.load(file)
         self.database_path = os.path.join(settings["working_directory"], "databases")
         # Resolved from the class so subclasses can pin a different checkpoint.
         self.model_name = model_name or self.DEFAULT_MODEL_NAME
+        self.quantization = (
+            quantization or os.environ.get("DINOV3_QUANTIZATION") or self.DEFAULT_QUANTIZATION
+        ).lower()
         cache_name = cache_name or self.__class__.__name__
         self.cache_filename = cache_name if cache_name.endswith(".pt") else f"{cache_name}.pt"
 
@@ -53,27 +96,132 @@ class DinoV3(HashMethod):
         if self.model is None:
             from transformers import AutoImageProcessor, AutoModel
 
-            self.device = "mps" if torch.backends.mps.is_available() else "cpu"
+            self.device = ("cuda" if torch.cuda.is_available()
+                           else "mps" if torch.backends.mps.is_available() else "cpu")
             print(f"Using device: {self.device}")
 
-            self.processor = AutoImageProcessor.from_pretrained(self.model_name)
-            self.model = AutoModel.from_pretrained(self.model_name)
+            processor_kwargs = {}
+            
+            processor_kwargs["size"] = {"height": self.INPUT_SIZE, "width": self.INPUT_SIZE}
+
+            self.processor = AutoImageProcessor.from_pretrained(self.model_name, **processor_kwargs)
+
+            quant_type = None
+            if self.quantization != "none":
+                if TorchAoConfig is None:
+                    print("Transformers has no TorchAoConfig support; loading DINOv3 unquantized.")
+                else:
+                    quant_type = _build_quant_type(self.quantization)
+
+                    if quant_type is None:
+                        print(
+                            f"TorchAO {self.quantization} quantization unavailable; "
+                            "loading DINOv3 unquantized."
+                        )
+
+            if quant_type is not None:
+                try:
+                    self.model = AutoModel.from_pretrained(
+                        self.model_name,
+                        dtype=torch.float32,
+                        quantization_config=TorchAoConfig(quant_type=quant_type),
+                    )
+                    print(f"Using TorchAO {self.quantization} quantization for DINOv3.")
+                except Exception as exc:
+                    print(f"TorchAO {self.quantization} quantization failed for DINOv3: {exc}")
+                    self.model = None
+
+            if self.model is None:
+                self.model = AutoModel.from_pretrained(self.model_name, dtype=self.DTYPE)
+
             self.model.to(self.device)
             self.model.eval()
 
             print(next(self.model.parameters()).device)
 
-    def image_to_features(self, image):
-        """Convert one RGB image to a normalized pooled embedding."""
+    @staticmethod
+    def preprocess_image(image):
+        """Normalize source images before they reach the DinoV3 encoder.
+
+        The preprocessing is intentionally classical and model-free:
+        - convert to grayscale
+        - denoise with a median filter
+        - deskew using an OCR-style projection-profile search over small angles
+        This keeps the image stable without introducing any learned-model logic.
+        """
+        if image.mode != "L":
+            image = image.convert("L")
+
+        # Mild denoising reduces isolated noise while keeping the structure intact.
+        image = image.filter(ImageFilter.MedianFilter(3))
+        image = ImageOps.autocontrast(image)
+
+        # Classical OCR deskew: threshold the foreground and scan a small angle
+        # range for the orientation that maximizes the variance of the projection
+        # profile. This is the same idea used in Ocropy-style deskewing.
+        array = np.asarray(image)
+        if array.size == 0:
+            return image
+
+        # Use a simple foreground threshold based on the dark pixels in the image.
+        # Most source images are light backgrounds with darker content, so this
+        # reliably isolates the data to be aligned.
+        binary = array < np.percentile(array, 85)
+        if not np.any(binary):
+            return image
+
+        best_angle = 0.0
+        best_score = -1.0
+        for angle in np.arange(-30.0, 31.0, 0.5):
+            rotated = scipy_rotate(binary.astype(np.float32), angle, order=0, reshape=False, cval=1.0)
+            row_profile = rotated.sum(axis=1)
+            score = float(np.var(row_profile))
+            if score > best_score:
+                best_score = score
+                best_angle = angle
+
+        if abs(best_angle) < 0.5:
+            return image
+
+        # Rotate back to the deskewed orientation while preserving the original
+        # canvas shape, which keeps DinoV3 input dimensions stable across runs.
+        return image.rotate(-best_angle, expand=False, fillcolor=255)
+
+    @staticmethod
+    def gem_pool(patch_tokens, p=3.0, eps=1e-6):
+        """Generalized Mean pooling over patch tokens.
+
+        p=1 reduces to mean pooling; higher p emphasizes salient/high-activation
+        patches, which tends to help retrieval-style similarity more than a plain
+        average. Clamped to eps to keep pow() well-defined for negative post-LN
+        activations.
+        """
+        x = patch_tokens.clamp(min=eps).pow(p)
+        return x.mean(dim=1).pow(1.0 / p)
+
+
+    def image_to_features(self, image, gem_p=3.0):
+        """Convert one RGB image to a normalized embedding.
+
+        Concatenates the CLS token with GeM-pooled patch tokens (registers
+        excluded) for a richer, salience-weighted global descriptor than CLS
+        alone or plain mean-pooling.
+        """
         image = image.convert("RGB")
+
         inputs = self.processor(images=image, return_tensors="pt")
-        inputs = {k: v.to(self.device) for k, v in inputs.items()}
+        inputs = {k: v.to(self.device, self.DTYPE if v.is_floating_point() else v.dtype) for k, v in inputs.items()}
+
+        num_reg = getattr(self.model.config, "num_register_tokens", 0)
+
         with torch.no_grad():
             outputs = self.model(**inputs)
-            # Pooled (CLS-token-derived) global embedding - DINOv3's analog of
-            # CLIP's pooled image embedding.
-            features = outputs.pooler_output
+            cls_feat = outputs.pooler_output.float()                      # (1, D)
+            patch_tokens = outputs.last_hidden_state[:, 1 + num_reg:, :].float()  # skip CLS + registers; pool in fp32
+            patch_feat = self.gem_pool(patch_tokens, p=gem_p)             # (1, D)
+            features = torch.cat([cls_feat, patch_feat], dim=-1).float()  # (1, 2D)
             features = features / features.norm(dim=-1, keepdim=True)
+
         return features
 
     def get_similar_images(self, images: dict, cache_path=None):

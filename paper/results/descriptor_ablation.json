@@ -1,0 +1,810 @@
+{
+ "DinoV3_vits16": {
+  "full": {
+   "blur-2": {
+    "pair_best_f1": 0.979509119567665,
+    "pair_best_threshold": 0.891,
+    "top1": 0.99995,
+    "auc": 0.9987862975000001
+   },
+   "color_distortion-0_5": {
+    "pair_best_f1": 0.9966938836848169,
+    "pair_best_threshold": 0.9475,
+    "top1": 1.0,
+    "auc": 0.9999162962500001
+   },
+   "compression-50": {
+    "pair_best_f1": 0.99448289698064,
+    "pair_best_threshold": 0.9430000000000001,
+    "top1": 1.0,
+    "auc": 0.99980237
+   },
+   "scale-0_5": {
+    "pair_best_f1": 0.9701545120539534,
+    "pair_best_threshold": 0.8805000000000001,
+    "top1": 0.99965,
+    "auc": 0.99630281
+   },
+   "crop_rotation-15": {
+    "pair_best_f1": 0.9539622641509434,
+    "pair_best_threshold": 0.861,
+    "top1": 0.9985,
+    "auc": 0.99343953875
+   },
+   "mirror": {
+    "pair_best_f1": 0.9914363468404365,
+    "pair_best_threshold": 0.9139999999999999,
+    "top1": 1.0,
+    "auc": 0.9996815075
+   },
+   "rotate-90": {
+    "pair_best_f1": 0.47546678245766394,
+    "pair_best_threshold": 0.7625,
+    "top1": 0.6846,
+    "auc": 0.5997428062500001
+   },
+   "ALL": {
+    "pair_best_f1": 0.9102643203488439,
+    "pair_best_threshold": 0.8779999999999999,
+    "top1": 0.9546714285714286,
+    "auc": 0.9341421139285714
+   }
+  },
+  "cls": {
+   "blur-2": {
+    "pair_best_f1": 0.9772624830971103,
+    "pair_best_threshold": 0.851,
+    "top1": 0.99995,
+    "auc": 0.9985686800000001
+   },
+   "color_distortion-0_5": {
+    "pair_best_f1": 0.9965442980918515,
+    "pair_best_threshold": 0.923,
+    "top1": 1.0,
+    "auc": 0.999886775
+   },
+   "compression-50": {
+    "pair_best_f1": 0.9940869913810383,
+    "pair_best_threshold": 0.915,
+    "top1": 1.0,
+    "auc": 0.9997455000000001
+   },
+   "scale-0_5": {
+    "pair_best_f1": 0.9673087117865348,
+    "pair_best_threshold": 0.8405,
+    "top1": 0.99955,
+    "auc": 0.9954142324999999
+   },
+   "crop_rotation-15": {
+    "pair_best_f1": 0.9494643982356648,
+    "pair_best_threshold": 0.8109999999999999,
+    "top1": 0.99825,
+    "auc": 0.99280795875
+   },
+   "mirror": {
+    "pair_best_f1": 0.9907743080731055,
+    "pair_best_threshold": 0.8855,
+    "top1": 1.0,
+    "auc": 0.99963080375
+   },
+   "rotate-90": {
+    "pair_best_f1": 0.45676151635925477,
+    "pair_best_threshold": 0.6755,
+    "top1": 0.6798,
+    "auc": 0.59110574875
+   },
+   "ALL": {
+    "pair_best_f1": 0.9076299746298611,
+    "pair_best_threshold": 0.8334999999999999,
+    "top1": 0.9539357142857143,
+    "auc": 0.933102755
+   }
+  },
+  "gem": {
+   "blur-2": {
+    "pair_best_f1": 0.9844391073751626,
+    "pair_best_threshold": 0.984,
+    "top1": 1.0,
+    "auc": 0.9984821125
+   },
+   "color_distortion-0_5": {
+    "pair_best_f1": 0.9973525151106449,
+    "pair_best_threshold": 0.9904999999999999,
+    "top1": 1.0,
+    "auc": 0.99997715625
+   },
+   "compression-50": {
+    "pair_best_f1": 0.9950236314986621,
+    "pair_best_threshold": 0.9895,
+    "top1": 1.0,
+    "auc": 0.99986402375
+   },
+   "scale-0_5": {
+    "pair_best_f1": 0.9843918326443692,
+    "pair_best_threshold": 0.9830000000000001,
+    "top1": 0.99975,
+    "auc": 0.9987681549999998
+   },
+   "crop_rotation-15": {
+    "pair_best_f1": 0.9314747330598099,
+    "pair_best_threshold": 0.978,
+    "top1": 0.9991,
+    "auc": 0.9879778575000001
+   },
+   "mirror": {
+    "pair_best_f1": 0.9795182532926036,
+    "pair_best_threshold": 0.9835,
+    "top1": 0.9995,
+    "auc": 0.998347545
+   },
+   "rotate-90": {
+    "pair_best_f1": 0.44054424497710026,
+    "pair_best_threshold": 0.9630000000000001,
+    "top1": 0.617,
+    "auc": 0.5199306137499999
+   },
+   "ALL": {
+    "pair_best_f1": 0.9024609030563752,
+    "pair_best_threshold": 0.9815,
+    "top1": 0.94505,
+    "auc": 0.9159966245663266
+   }
+  },
+  "full_fp16db": {
+   "blur-2": {
+    "pair_best_f1": 0.979509119567665,
+    "pair_best_threshold": 0.891,
+    "top1": 0.99995,
+    "auc": 0.99878626375
+   },
+   "color_distortion-0_5": {
+    "pair_best_f1": 0.9966938836848169,
+    "pair_best_threshold": 0.9475,
+    "top1": 1.0,
+    "auc": 0.999916295
+   },
+   "compression-50": {
+    "pair_best_f1": 0.99448289698064,
+    "pair_best_threshold": 0.9430000000000001,
+    "top1": 1.0,
+    "auc": 0.9998023675000001
+   },
+   "scale-0_5": {
+    "pair_best_f1": 0.9701545120539534,
+    "pair_best_threshold": 0.8805000000000001,
+    "top1": 0.99965,
+    "auc": 0.9963028075
+   },
+   "crop_rotation-15": {
+    "pair_best_f1": 0.9539622641509434,
+    "pair_best_threshold": 0.861,
+    "top1": 0.9985,
+    "auc": 0.9934395024999999
+   },
+   "mirror": {
+    "pair_best_f1": 0.9914363468404365,
+    "pair_best_threshold": 0.9139999999999999,
+    "top1": 1.0,
+    "auc": 0.9996815025
+   },
+   "rotate-90": {
+    "pair_best_f1": 0.47546678245766394,
+    "pair_best_threshold": 0.7625,
+    "top1": 0.6846,
+    "auc": 0.599742325
+   },
+   "ALL": {
+    "pair_best_f1": 0.9102718907440563,
+    "pair_best_threshold": 0.8779999999999999,
+    "top1": 0.9546714285714286,
+    "auc": 0.934142097015306
+   }
+  }
+ },
+ "DinoV3_vits16plus": {
+  "full": {
+   "blur-2": {
+    "pair_best_f1": 0.9742376974942135,
+    "pair_best_threshold": 0.8915,
+    "top1": 0.9998,
+    "auc": 0.9978277474999999
+   },
+   "color_distortion-0_5": {
+    "pair_best_f1": 0.9960695956940794,
+    "pair_best_threshold": 0.938,
+    "top1": 1.0,
+    "auc": 0.9997084199999999
+   },
+   "compression-50": {
+    "pair_best_f1": 0.9949924887330996,
+    "pair_best_threshold": 0.9345000000000001,
+    "top1": 1.0,
+    "auc": 0.999695205
+   },
+   "scale-0_5": {
+    "pair_best_f1": 0.9598500392633685,
+    "pair_best_threshold": 0.8815,
+    "top1": 0.9995,
+    "auc": 0.99422084
+   },
+   "crop_rotation-15": {
+    "pair_best_f1": 0.9443637638339426,
+    "pair_best_threshold": 0.8554999999999999,
+    "top1": 0.9988,
+    "auc": 0.99281375625
+   },
+   "mirror": {
+    "pair_best_f1": 0.9928179975476089,
+    "pair_best_threshold": 0.927,
+    "top1": 1.0,
+    "auc": 0.999663135
+   },
+   "rotate-90": {
+    "pair_best_f1": 0.5389817462062899,
+    "pair_best_threshold": 0.7404999999999999,
+    "top1": 0.8761,
+    "auc": 0.7856523587500001
+   },
+   "ALL": {
+    "pair_best_f1": 0.9064895750558142,
+    "pair_best_threshold": 0.877,
+    "top1": 0.9820285714285715,
+    "auc": 0.9543953347959184
+   }
+  },
+  "cls": {
+   "blur-2": {
+    "pair_best_f1": 0.9722403166808639,
+    "pair_best_threshold": 0.8554999999999999,
+    "top1": 0.9998,
+    "auc": 0.9976307975
+   },
+   "color_distortion-0_5": {
+    "pair_best_f1": 0.9959422903516681,
+    "pair_best_threshold": 0.9259999999999999,
+    "top1": 1.0,
+    "auc": 0.999679575
+   },
+   "compression-50": {
+    "pair_best_f1": 0.994686450448644,
+    "pair_best_threshold": 0.9235,
+    "top1": 1.0,
+    "auc": 0.9996696125
+   },
+   "scale-0_5": {
+    "pair_best_f1": 0.9579640415295011,
+    "pair_best_threshold": 0.8505,
+    "top1": 0.99945,
+    "auc": 0.9937690474999998
+   },
+   "crop_rotation-15": {
+    "pair_best_f1": 0.9408159163987139,
+    "pair_best_threshold": 0.821,
+    "top1": 0.9986,
+    "auc": 0.9923885424999999
+   },
+   "mirror": {
+    "pair_best_f1": 0.9924604864363901,
+    "pair_best_threshold": 0.9119999999999999,
+    "top1": 1.0,
+    "auc": 0.9996382450000001
+   },
+   "rotate-90": {
+    "pair_best_f1": 0.5374138496882179,
+    "pair_best_threshold": 0.6705000000000001,
+    "top1": 0.8738,
+    "auc": 0.78694913
+   },
+   "ALL": {
+    "pair_best_f1": 0.9038133051934741,
+    "pair_best_threshold": 0.8485,
+    "top1": 0.9816642857142858,
+    "auc": 0.9543883314285715
+   }
+  },
+  "gem": {
+   "blur-2": {
+    "pair_best_f1": 0.9792283377652903,
+    "pair_best_threshold": 0.9835,
+    "top1": 0.99985,
+    "auc": 0.9976848962499999
+   },
+   "color_distortion-0_5": {
+    "pair_best_f1": 0.9896365274857315,
+    "pair_best_threshold": 0.9870000000000001,
+    "top1": 1.0,
+    "auc": 0.99967829625
+   },
+   "compression-50": {
+    "pair_best_f1": 0.9905620227813243,
+    "pair_best_threshold": 0.9875,
+    "top1": 1.0,
+    "auc": 0.99950972625
+   },
+   "scale-0_5": {
+    "pair_best_f1": 0.9770086155079143,
+    "pair_best_threshold": 0.982,
+    "top1": 0.9998,
+    "auc": 0.9976901175
+   },
+   "crop_rotation-15": {
+    "pair_best_f1": 0.8983525662443137,
+    "pair_best_threshold": 0.978,
+    "top1": 0.99675,
+    "auc": 0.9788241812499999
+   },
+   "mirror": {
+    "pair_best_f1": 0.961660622733525,
+    "pair_best_threshold": 0.982,
+    "top1": 0.99685,
+    "auc": 0.99454630375
+   },
+   "rotate-90": {
+    "pair_best_f1": 0.36125008566924816,
+    "pair_best_threshold": 0.9695,
+    "top1": 0.7105,
+    "auc": 0.57514451
+   },
+   "ALL": {
+    "pair_best_f1": 0.8940809730243103,
+    "pair_best_threshold": 0.9815,
+    "top1": 0.9576785714285714,
+    "auc": 0.9185561786989797
+   }
+  },
+  "full_fp16db": {
+   "blur-2": {
+    "pair_best_f1": 0.9742376974942135,
+    "pair_best_threshold": 0.8915,
+    "top1": 0.9998,
+    "auc": 0.9978276987499999
+   },
+   "color_distortion-0_5": {
+    "pair_best_f1": 0.9960695956940794,
+    "pair_best_threshold": 0.938,
+    "top1": 1.0,
+    "auc": 0.9997084225
+   },
+   "compression-50": {
+    "pair_best_f1": 0.9949924887330996,
+    "pair_best_threshold": 0.9345000000000001,
+    "top1": 1.0,
+    "auc": 0.9996952125
+   },
+   "scale-0_5": {
+    "pair_best_f1": 0.9598500392633685,
+    "pair_best_threshold": 0.8815,
+    "top1": 0.9995,
+    "auc": 0.9942207825
+   },
+   "crop_rotation-15": {
+    "pair_best_f1": 0.9443637638339426,
+    "pair_best_threshold": 0.8554999999999999,
+    "top1": 0.9988,
+    "auc": 0.9928136875
+   },
+   "mirror": {
+    "pair_best_f1": 0.9928179975476089,
+    "pair_best_threshold": 0.927,
+    "top1": 1.0,
+    "auc": 0.9996631375
+   },
+   "rotate-90": {
+    "pair_best_f1": 0.5389415807560137,
+    "pair_best_threshold": 0.7404999999999999,
+    "top1": 0.8761,
+    "auc": 0.7856526325
+   },
+   "ALL": {
+    "pair_best_f1": 0.9064895750558142,
+    "pair_best_threshold": 0.877,
+    "top1": 0.9820285714285715,
+    "auc": 0.9543953387755103
+   }
+  }
+ },
+ "DinoV3_vitb16": {
+  "full": {
+   "blur-2": {
+    "pair_best_f1": 0.9682499748415014,
+    "pair_best_threshold": 0.8875,
+    "top1": 0.99975,
+    "auc": 0.9976878175
+   },
+   "color_distortion-0_5": {
+    "pair_best_f1": 0.996145181476846,
+    "pair_best_threshold": 0.937,
+    "top1": 1.0,
+    "auc": 0.999853455
+   },
+   "compression-50": {
+    "pair_best_f1": 0.9946931010313408,
+    "pair_best_threshold": 0.9305000000000001,
+    "top1": 1.0,
+    "auc": 0.9997666150000001
+   },
+   "scale-0_5": {
+    "pair_best_f1": 0.9614983862359907,
+    "pair_best_threshold": 0.8879999999999999,
+    "top1": 0.99985,
+    "auc": 0.99557495125
+   },
+   "crop_rotation-15": {
+    "pair_best_f1": 0.9368222417914203,
+    "pair_best_threshold": 0.8645,
+    "top1": 0.9987,
+    "auc": 0.99303533
+   },
+   "mirror": {
+    "pair_best_f1": 0.990024062562663,
+    "pair_best_threshold": 0.9215,
+    "top1": 0.99995,
+    "auc": 0.9996168100000001
+   },
+   "rotate-90": {
+    "pair_best_f1": 0.6080631753948462,
+    "pair_best_threshold": 0.7395,
+    "top1": 0.9758,
+    "auc": 0.9163522212499999
+   },
+   "ALL": {
+    "pair_best_f1": 0.9036753416608223,
+    "pair_best_threshold": 0.8819999999999999,
+    "top1": 0.9962928571428571,
+    "auc": 0.9764062237755102
+   }
+  },
+  "cls": {
+   "blur-2": {
+    "pair_best_f1": 0.9646798004736232,
+    "pair_best_threshold": 0.863,
+    "top1": 0.99975,
+    "auc": 0.9973917587500001
+   },
+   "color_distortion-0_5": {
+    "pair_best_f1": 0.9958684928762801,
+    "pair_best_threshold": 0.9239999999999999,
+    "top1": 1.0,
+    "auc": 0.999826965
+   },
+   "compression-50": {
+    "pair_best_f1": 0.9943681009236315,
+    "pair_best_threshold": 0.9145000000000001,
+    "top1": 1.0,
+    "auc": 0.999726965
+   },
+   "scale-0_5": {
+    "pair_best_f1": 0.9581211522383523,
+    "pair_best_threshold": 0.8585,
+    "top1": 0.9998,
+    "auc": 0.99489923875
+   },
+   "crop_rotation-15": {
+    "pair_best_f1": 0.9309291107912215,
+    "pair_best_threshold": 0.837,
+    "top1": 0.9986,
+    "auc": 0.99248616125
+   },
+   "mirror": {
+    "pair_best_f1": 0.9892096237137922,
+    "pair_best_threshold": 0.8999999999999999,
+    "top1": 0.99995,
+    "auc": 0.9995777725000001
+   },
+   "rotate-90": {
+    "pair_best_f1": 0.5902290843478062,
+    "pair_best_threshold": 0.6805000000000001,
+    "top1": 0.9738,
+    "auc": 0.90834285125
+   },
+   "ALL": {
+    "pair_best_f1": 0.9008083632164346,
+    "pair_best_threshold": 0.8585,
+    "top1": 0.9959857142857143,
+    "auc": 0.9749371627551021
+   }
+  },
+  "gem": {
+   "blur-2": {
+    "pair_best_f1": 0.9829593723452101,
+    "pair_best_threshold": 0.9804999999999999,
+    "top1": 0.99985,
+    "auc": 0.9979978199999999
+   },
+   "color_distortion-0_5": {
+    "pair_best_f1": 0.997322925267082,
+    "pair_best_threshold": 0.9904999999999999,
+    "top1": 1.0,
+    "auc": 0.9999327275000001
+   },
+   "compression-50": {
+    "pair_best_f1": 0.995925509311336,
+    "pair_best_threshold": 0.988,
+    "top1": 1.0,
+    "auc": 0.9998988325
+   },
+   "scale-0_5": {
+    "pair_best_f1": 0.9828611578128529,
+    "pair_best_threshold": 0.9815,
+    "top1": 1.0,
+    "auc": 0.9982153275
+   },
+   "crop_rotation-15": {
+    "pair_best_f1": 0.9489512449983434,
+    "pair_best_threshold": 0.9750000000000001,
+    "top1": 0.999,
+    "auc": 0.9894534724999999
+   },
+   "mirror": {
+    "pair_best_f1": 0.9827870903177383,
+    "pair_best_threshold": 0.9815,
+    "top1": 0.9996,
+    "auc": 0.99873053
+   },
+   "rotate-90": {
+    "pair_best_f1": 0.7081374136026105,
+    "pair_best_threshold": 0.9564999999999999,
+    "top1": 0.97805,
+    "auc": 0.9065903287500001
+   },
+   "ALL": {
+    "pair_best_f1": 0.9092777718784606,
+    "pair_best_threshold": 0.9784999999999999,
+    "top1": 0.9966428571428572,
+    "auc": 0.965578826760204
+   }
+  },
+  "full_fp16db": {
+   "blur-2": {
+    "pair_best_f1": 0.9682499748415014,
+    "pair_best_threshold": 0.8875,
+    "top1": 0.99975,
+    "auc": 0.997687835
+   },
+   "color_distortion-0_5": {
+    "pair_best_f1": 0.996145181476846,
+    "pair_best_threshold": 0.937,
+    "top1": 1.0,
+    "auc": 0.9998534625000001
+   },
+   "compression-50": {
+    "pair_best_f1": 0.9946931010313408,
+    "pair_best_threshold": 0.9305000000000001,
+    "top1": 1.0,
+    "auc": 0.9997666224999999
+   },
+   "scale-0_5": {
+    "pair_best_f1": 0.9614983862359907,
+    "pair_best_threshold": 0.8879999999999999,
+    "top1": 0.99985,
+    "auc": 0.9955749474999999
+   },
+   "crop_rotation-15": {
+    "pair_best_f1": 0.9368222417914203,
+    "pair_best_threshold": 0.8645,
+    "top1": 0.9987,
+    "auc": 0.99303532625
+   },
+   "mirror": {
+    "pair_best_f1": 0.990024062562663,
+    "pair_best_threshold": 0.9215,
+    "top1": 0.99995,
+    "auc": 0.9996168125000001
+   },
+   "rotate-90": {
+    "pair_best_f1": 0.6080631753948462,
+    "pair_best_threshold": 0.7395,
+    "top1": 0.9758,
+    "auc": 0.9163520687500001
+   },
+   "ALL": {
+    "pair_best_f1": 0.9036684901075489,
+    "pair_best_threshold": 0.8819999999999999,
+    "top1": 0.9962928571428571,
+    "auc": 0.9764062086479592
+   }
+  }
+ },
+ "DinoV3_vitl16": {
+  "full": {
+   "blur-2": {
+    "pair_best_f1": 0.9646177815751118,
+    "pair_best_threshold": 0.9019999999999999,
+    "top1": 0.99975,
+    "auc": 0.9975802387499999
+   },
+   "color_distortion-0_5": {
+    "pair_best_f1": 0.9953506973953907,
+    "pair_best_threshold": 0.9375,
+    "top1": 1.0,
+    "auc": 0.9998638625000001
+   },
+   "compression-50": {
+    "pair_best_f1": 0.9943406620924525,
+    "pair_best_threshold": 0.9410000000000001,
+    "top1": 1.0,
+    "auc": 0.9998638250000002
+   },
+   "scale-0_5": {
+    "pair_best_f1": 0.9575969937030266,
+    "pair_best_threshold": 0.9005000000000001,
+    "top1": 0.9997,
+    "auc": 0.99495785
+   },
+   "crop_rotation-15": {
+    "pair_best_f1": 0.9397602523659306,
+    "pair_best_threshold": 0.8875,
+    "top1": 0.9987,
+    "auc": 0.993341635
+   },
+   "mirror": {
+    "pair_best_f1": 0.9772836629776889,
+    "pair_best_threshold": 0.9265000000000001,
+    "top1": 0.99885,
+    "auc": 0.99675677875
+   },
+   "rotate-90": {
+    "pair_best_f1": 0.7340974071992376,
+    "pair_best_threshold": 0.8154999999999999,
+    "top1": 0.99355,
+    "auc": 0.96099219875
+   },
+   "ALL": {
+    "pair_best_f1": 0.9125782384270578,
+    "pair_best_threshold": 0.8955,
+    "top1": 0.99865,
+    "auc": 0.9885141464540816
+   }
+  },
+  "cls": {
+   "blur-2": {
+    "pair_best_f1": 0.9608896285649444,
+    "pair_best_threshold": 0.8865000000000001,
+    "top1": 0.99965,
+    "auc": 0.99715054875
+   },
+   "color_distortion-0_5": {
+    "pair_best_f1": 0.9947997399869993,
+    "pair_best_threshold": 0.9279999999999999,
+    "top1": 1.0,
+    "auc": 0.99984487
+   },
+   "compression-50": {
+    "pair_best_f1": 0.9937069073586562,
+    "pair_best_threshold": 0.9335,
+    "top1": 1.0,
+    "auc": 0.9998401475
+   },
+   "scale-0_5": {
+    "pair_best_f1": 0.95416708963557,
+    "pair_best_threshold": 0.8815,
+    "top1": 0.9997,
+    "auc": 0.9943764049999999
+   },
+   "crop_rotation-15": {
+    "pair_best_f1": 0.9335038363171355,
+    "pair_best_threshold": 0.8634999999999999,
+    "top1": 0.9985,
+    "auc": 0.99250761625
+   },
+   "mirror": {
+    "pair_best_f1": 0.975782574588152,
+    "pair_best_threshold": 0.9119999999999999,
+    "top1": 0.99865,
+    "auc": 0.9963342100000001
+   },
+   "rotate-90": {
+    "pair_best_f1": 0.7187613052601114,
+    "pair_best_threshold": 0.7809999999999999,
+    "top1": 0.9935,
+    "auc": 0.95686649625
+   },
+   "ALL": {
+    "pair_best_f1": 0.9096445787870956,
+    "pair_best_threshold": 0.8799999999999999,
+    "top1": 0.9985714285714286,
+    "auc": 0.98756904
+   }
+  },
+  "gem": {
+   "blur-2": {
+    "pair_best_f1": 0.9825741977602571,
+    "pair_best_threshold": 0.9875,
+    "top1": 0.9999,
+    "auc": 0.998560275
+   },
+   "color_distortion-0_5": {
+    "pair_best_f1": 0.9876345431789737,
+    "pair_best_threshold": 0.9890000000000001,
+    "top1": 1.0,
+    "auc": 0.9995516375000001
+   },
+   "compression-50": {
+    "pair_best_f1": 0.9926923269432905,
+    "pair_best_threshold": 0.9910000000000001,
+    "top1": 1.0,
+    "auc": 0.9997565575000003
+   },
+   "scale-0_5": {
+    "pair_best_f1": 0.9730377471539844,
+    "pair_best_threshold": 0.9850000000000001,
+    "top1": 0.9994,
+    "auc": 0.99717397125
+   },
+   "crop_rotation-15": {
+    "pair_best_f1": 0.9561427815703958,
+    "pair_best_threshold": 0.9830000000000001,
+    "top1": 0.9993,
+    "auc": 0.9937875199999999
+   },
+   "mirror": {
+    "pair_best_f1": 0.9832149936021276,
+    "pair_best_threshold": 0.988,
+    "top1": 0.99995,
+    "auc": 0.9992194887500001
+   },
+   "rotate-90": {
+    "pair_best_f1": 0.8135405941588609,
+    "pair_best_threshold": 0.9735,
+    "top1": 0.99375,
+    "auc": 0.96616840375
+   },
+   "ALL": {
+    "pair_best_f1": 0.9187605221604632,
+    "pair_best_threshold": 0.9844999999999999,
+    "top1": 0.9989,
+    "auc": 0.9862395447959184
+   }
+  },
+  "full_fp16db": {
+   "blur-2": {
+    "pair_best_f1": 0.9646177815751118,
+    "pair_best_threshold": 0.9019999999999999,
+    "top1": 0.99975,
+    "auc": 0.9975802049999999
+   },
+   "color_distortion-0_5": {
+    "pair_best_f1": 0.9953506973953907,
+    "pair_best_threshold": 0.9375,
+    "top1": 1.0,
+    "auc": 0.9998638650000001
+   },
+   "compression-50": {
+    "pair_best_f1": 0.9943406620924525,
+    "pair_best_threshold": 0.9410000000000001,
+    "top1": 1.0,
+    "auc": 0.999863825
+   },
+   "scale-0_5": {
+    "pair_best_f1": 0.9575969937030266,
+    "pair_best_threshold": 0.9005000000000001,
+    "top1": 0.9997,
+    "auc": 0.9949578525
+   },
+   "crop_rotation-15": {
+    "pair_best_f1": 0.9397602523659306,
+    "pair_best_threshold": 0.8875,
+    "top1": 0.9987,
+    "auc": 0.9933415924999999
+   },
+   "mirror": {
+    "pair_best_f1": 0.9772836629776889,
+    "pair_best_threshold": 0.9265000000000001,
+    "top1": 0.99885,
+    "auc": 0.9967567424999999
+   },
+   "rotate-90": {
+    "pair_best_f1": 0.7340974071992376,
+    "pair_best_threshold": 0.8154999999999999,
+    "top1": 0.99355,
+    "auc": 0.96099223
+   },
+   "ALL": {
+    "pair_best_f1": 0.9125741798230881,
+    "pair_best_threshold": 0.8955,
+    "top1": 0.99865,
+    "auc": 0.9885141436989796
+   }
+  }
+ }
+}

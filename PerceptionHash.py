@@ -1,6 +1,7 @@
 import argparse
 from hash_methods import HASH_METHODS
 from result_methods import RESULT_METHODS
+from Utilities import sanitize_experiment_name
 import os
 import json
 from datetime import datetime
@@ -15,7 +16,7 @@ class PerceptionHash:
     writes the output into a timestamped results directory.
     """
 
-    def __init__(self, source, input_folders, distortion_techniques, hashing_techniques, graphs, databases, cache=False):
+    def __init__(self, source, input_folders, distortion_techniques, hashing_techniques, graphs, databases, cache=False, name=None):
         # Choose whether to load pre-generated distorted images or generate them in
         # a different workflow.
         self.source = source
@@ -33,6 +34,9 @@ class PerceptionHash:
         self.cache = cache
         # Timestamp used to isolate each experiment execution in the results folder.
         self.timestamp = datetime.now().strftime("%d_%m_%Y - %H_%M_%S")
+        # Optional human readable label prefixed to the results folder.
+        self.name = sanitize_experiment_name(name) if name else None
+        self.run_name = f"{self.name} - {self.timestamp}" if self.name else self.timestamp
 
         with open("Settings.json") as file:
             self.settings = json.load(file)
@@ -114,7 +118,7 @@ class PerceptionHash:
         for graph in self.graphs:
             graph_objects.append(RESULT_METHODS[graph](self.hash_objects, self.folders_to_hash, self.cache, self.distortion_techniques))
 
-        result_folder = os.path.join(self.settings["working_directory"], "results", self.timestamp)
+        result_folder = os.path.join(self.settings["working_directory"], "results", self.run_name)
         os.makedirs(result_folder)
 
         total = len(graph_objects)

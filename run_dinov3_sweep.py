@@ -23,9 +23,10 @@ from hash_methods import (
     AMOUNT_OF_IMAGES,
     AMOUNT_OF_THREADS,
 )
+
 from hash_methods.DinoV3 import DinoV3
 from PerceptionHash import PerceptionHash
-from Utilities import rename_images_in_input_folder
+from Utilities import rename_images_in_input_folder, sanitize_experiment_name
 from run_experiment import DISTORTION_METHODS, distortion_folders
 
 # label -> Hugging Face checkpoint. Labels become the on-disk artifact names.
@@ -35,8 +36,8 @@ from run_experiment import DISTORTION_METHODS, distortion_folders
 DEFAULT_MODELS = {
     "DinoV3_vits16": "facebook/dinov3-vits16-pretrain-lvd1689m",
     "DinoV3_vits16plus": "facebook/dinov3-vits16plus-pretrain-lvd1689m",
-    "DinoV3_vitb16": "facebook/dinov3-vitb16-pretrain-lvd1689m",
-    "DinoV3_vitl16": "facebook/dinov3-vitl16-pretrain-lvd1689m",
+#    "DinoV3_vitb16": "facebook/dinov3-vitb16-pretrain-lvd1689m",
+#    "DinoV3_vitl16": "facebook/dinov3-vitl16-pretrain-lvd1689m",
 }
 
 STAGES = ["database", "cache", "experiment"]
@@ -87,10 +88,11 @@ def generate_databases(variant, label, settings, input_folders, force):
         free_model(hash_object)
 
 
-def generate_caches(variant, label, settings, force):
-    """Precompute cache files for every distorted folder for one model variant."""
+def generate_caches(variant, label, settings, selected_distortions: list[str], force):
+    """Precompute caches for selected distorted folders for one model variant."""
     distorted_root = settings["distorted_directory"]
     cache_root = os.path.join(settings["working_directory"], "cache")
+    selected_distortions = set(selected_distortions)
 
     hash_object = variant()
     for directory in sorted(os.listdir(distorted_root)):
@@ -99,7 +101,7 @@ def generate_caches(variant, label, settings, force):
             continue
         for distortion in sorted(os.listdir(directory_path)):
             distorted_path = os.path.join(directory_path, distortion)
-            if not os.path.isdir(distorted_path):
+            if not os.path.isdir(distorted_path) or distortion not in selected_distortions:
                 continue
 
             cache_path = os.path.join(cache_root, directory, distortion)
@@ -124,7 +126,7 @@ def main():
     parser.add_argument('-d', '--distortions', nargs='+', default=list(DISTORTION_METHODS.keys()),
                         choices=list(DISTORTION_METHODS.keys()),
                         help="Distortion types to evaluate.")
-    parser.add_argument('-g', '--graphs', nargs='+', default=["roc", "general_accuracy"],
+    parser.add_argument('-g', '--graphs', nargs='+', default=["roc", "general_accuracy", "F1-score"],
                         help="Result methods to produce.")
     parser.add_argument('-i', '--input-folders', nargs='+', default=["DISC21in", "DISC21out"],
                         choices=list(settings["input_directories"].keys()),
@@ -135,17 +137,23 @@ def main():
                         help="Pipeline stages to run.")
     parser.add_argument('-f', '--force', action='store_true',
                         help="Regenerate databases/caches even when they already exist.")
+    parser.add_argument('-n', '--name', type=str, default=None,
+                        help="Experiment name added to the results folder and to the database/cache artifact names.")
     args = parser.parse_args()
+
+    name = sanitize_experiment_name(args.name) if args.name else None
 
     models = {}
     for entry in args.models:
         if "=" in entry:
             label, model_name = entry.split("=", 1)
-            models[label] = model_name
         elif entry in DEFAULT_MODELS:
-            models[entry] = DEFAULT_MODELS[entry]
+            label, model_name = entry, DEFAULT_MODELS[entry]
         else:
             parser.error(f"Unknown model label '{entry}'. Use label=hf/checkpoint for custom models.")
+        # The label becomes the generated class name, so it also names the database
+        # folder and the cache file of this run.
+        models[f"{label}_{name}" if name else label] = model_name
 
     # Expand the requested distortion families into the generated folder names.
     folders = distortion_folders(settings, args.distortions)
@@ -162,7 +170,7 @@ def main():
             if "database" in args.stages:
                 generate_databases(variant, label, settings, args.input_folders, args.force)
             if "cache" in args.stages:
-                generate_caches(variant, label, settings, args.force)
+                generate_caches(variant, label, settings, folders, args.force)
             if "experiment" in args.stages:
                 run = PerceptionHash(
                     source="load",
@@ -172,8 +180,9 @@ def main():
                     graphs=args.graphs,
                     databases=[args.database],
                     cache=True,
+                    name=name,
                 )
-                result_folders[label] = run.timestamp
+                result_folders[label] = run.run_name
         except Exception as error:
             failures[label] = repr(error)
             print(f"[{label}] FAILED: {error}")

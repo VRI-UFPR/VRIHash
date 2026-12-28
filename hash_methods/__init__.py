@@ -16,6 +16,9 @@ from .AttentionHash import AttentionHash
 from .Yolo12 import Yolo12
 from .DinoV3 import DinoV3
 from .Yolo12_DinoV3 import Yolo12_DinoV3
+from .Jepa import CoreJepa
+from .SSCD import SSCD
+from .VRIHashPlus import VRIHashPlus, VRIHashFast, VRIHashFastBase, VRIHashFastBasePlus
 import numpy as np
 import itertools
 
@@ -42,7 +45,13 @@ HASH_METHODS = {
     "yolo12": Yolo12,
     "dinov3": DinoV3,
     "yolo12_dinov3": Yolo12_DinoV3,
-    "dinov3_convx": DinoV3
+    "dinov3_convx": DinoV3,
+    "core_jepa": CoreJepa,
+    "sscd": SSCD,
+    "vrihash_plus": VRIHashPlus,
+    "vrihash_fast": VRIHashFast,
+    "vrihash_fast_base": VRIHashFastBase,
+    "vrihash_fast_base_splus": VRIHashFastBasePlus,
 }
 
 thresholds = {}
@@ -54,6 +63,7 @@ thresholds["general_accuracy"] = {
     "Yolo12": [0.9],
     "DinoV3": [0.9],
     "Dinov3_Convx": [0.9],
+    "CoreJepa": [0.9],
     "Yolo12_DinoV3": [0.9],
     "Phash_Vit": np.append(np.linspace(0.4,0.8,8,endpoint=False), np.linspace(0.8,1.0, 11)),
     "WaveletHash": np.append(np.linspace(0.4,0.8,8,endpoint=False), np.linspace(0.8,1.0, 11)),
@@ -64,6 +74,7 @@ thresholds["roc_curve"] = {
     "Phash": [],
     "Vit": np.concatenate((np.linspace(0.8,0.9,9, endpoint=False), np.linspace(0.9,1.0,20))),
     "Dinov3_Convx": np.concatenate((np.linspace(0.8,0.9,9, endpoint=False), np.linspace(0.9,1.0,20))),
+    "CoreJepa": [],
     "AttentionHash": [],
     "Phash_Vit": [],
     "WaveletHash": [],
@@ -77,6 +88,7 @@ thresholds["forced_mistake"] = {
     "Yolo12": np.linspace(0,1.0,100),
     "DinoV3": np.linspace(0,1.0,100),
     "Dinov3_Convx": np.linspace(0,1.0,100),
+    "CoreJepa": np.linspace(0,1.0,100),
     "Yolo12_DinoV3": np.linspace(0,1.0,100),
     "Phash_Vit": [],
     "WaveletHash": [],
@@ -139,6 +151,8 @@ thresholds["roc_curve"]["DinoV3"] = _VIT_SWEEP
 thresholds["optimal_threshold"]["DinoV3"] = _VIT_SWEEP
 thresholds["roc_curve"]["Yolo12_DinoV3"] = _VIT_SWEEP
 thresholds["optimal_threshold"]["Yolo12_DinoV3"] = _VIT_SWEEP
+thresholds["roc_curve"]["CoreJepa"] = _VIT_SWEEP
+thresholds["optimal_threshold"]["CoreJepa"] = _VIT_SWEEP
 
 RESULT_THRESHOLDS = thresholds
 
@@ -162,6 +176,7 @@ AMOUNT_OF_IMAGES = {
     "DinoV3": 50000,
     "Dinov3_Convx": 50000,
     "Yolo12_DinoV3": 50000,
+    "CoreJepa": 50000,
 }
 
 AMOUNT_OF_THREADS = {
@@ -184,4 +199,5 @@ AMOUNT_OF_THREADS = {
     "DinoV3": 8,
     "Dinov3_Convx": 8,
     "Yolo12_DinoV3": 8,
+    "CoreJepa": 8,
 }

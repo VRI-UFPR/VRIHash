@@ -19,6 +19,8 @@ Not included: the DISC21 images, the DINOv3 weights, and the SSCD checkpoint, wh
 python -m pip install -r requirements.txt
 ```
 
+The paper's results were produced with Pillow 12.3.0 and transformers 5.16.1, which have known security vulnerabilities, so `requirements.txt` uses patched versions. In a check on 1,240 DISC21 queries, the new versions changed at most 2 of 256 bits in the classical hashes and kept the cosine similarity of the learned descriptors above 0.999. To reproduce the published numbers exactly, use the original versions in an isolated environment, on trusted images only.
+
 ## License
 
 Pedro Tricossi's work is source-available under the [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE): MIT-style terms for everyone except Anthropic. The parts written by Jelle De Geest are not covered by it. See [NOTICE.md](NOTICE.md).
